@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Analytics Report - Adaptive AI Interview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="report-body">
+    <!-- NAVBAR -->
+    <nav class="navbar glass-nav no-print">
+        <div class="nav-brand">
+            <i class="fa-solid fa-brain-circuit glow-icon"></i>
+            <span>SmartInterview<strong>AI</strong> Report</span>
+        </div>
+        <div class="nav-user">
+            <a href="{{ url_for('home') }}" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-house"></i> Back to Dashboard
+            </a>
+            <button onclick="window.print()" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-file-pdf"></i> Download Report (PDF)
+            </button>
+        </div>
+    </nav>
+
+    <!-- PRINTABLE REPORT CONTAINER -->
+    <div class="container report-container">
+        <!-- REPORT HEADER -->
+        <div class="report-header glass-panel">
+            <div class="report-header-left">
+                <h2>Adaptive AI Interview Evaluation Report</h2>
+                <div class="candidate-meta">
+                    <span><i class="fa-solid fa-user"></i> Candidate: <strong>{{ record.full_name }}</strong></span>
+                    <span><i class="fa-solid fa-briefcase"></i> Role: <strong>{{ record.target_role }}</strong></span>
+                    <span><i class="fa-solid fa-graduation-cap"></i> Course: <strong>{{ record.course }}</strong></span>
+                    <span><i class="fa-solid fa-calendar-day"></i> Date: {{ record.timestamp }}</span>
+                </div>
+            </div>
+            <div class="report-header-right text-center">
+                <div class="score-ring">
+                    <span class="score-val">{{ record.average_score }}</span>
+                    <span class="score-denom">/ 10</span>
+                </div>
+                <div class="rating-tag rating-{{ record.overall_rating | lower | replace(' ', '-') }}">
+                    {{ record.overall_rating }}
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY SCORES SUMMARY CARDS -->
+        <div class="grid-3 metric-grid">
+            <div class="metric-card glass-panel text-center">
+                <div class="metric-icon"><i class="fa-solid fa-microchip glow-icon"></i></div>
+                <h4>Technical Score</h4>
+                <div class="metric-value">{{ record.tech_score }}/10</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {{ (record.tech_score * 10) }}%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-card glass-panel text-center">
+                <div class="metric-icon"><i class="fa-solid fa-comments glow-icon"></i></div>
+                <h4>Communication Score</h4>
+                <div class="metric-value">{{ record.comm_score }}/10</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {{ (record.comm_score * 10) }}%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-card glass-panel text-center">
+                <div class="metric-icon"><i class="fa-solid fa-user-gear glow-icon"></i></div>
+                <h4>HR & Behavioral</h4>
+                <div class="metric-value">{{ record.hr_score }}/10</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {{ (record.hr_score * 10) }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS SECTION -->
+        <div class="grid-2 chart-grid">
+            <div class="card glass-panel">
+                <h3><i class="fa-solid fa-chart-column"></i> Category Performance Breakdown</h3>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card glass-panel">
+                <h3><i class="fa-solid fa-chart-line"></i> Question Progression Score Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADVANCED FEEDBACK INSIGHTS -->
+        <div class="grid-3 insights-grid">
+            <div class="insight-card glass-panel strength-card">
+                <h4><i class="fa-solid fa-thumbs-up"></i> Key Strengths (👍)</h4>
+                <ul>
+                    {% for st in strengths %}
+                        <li>{{ st }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="insight-card glass-panel mistake-card">
+                <h4><i class="fa-solid fa-circle-xmark"></i> Areas for Attention (❌)</h4>
+                <ul>
+                    {% for m in mistakes %}
+                        <li>{{ m }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="insight-card glass-panel suggestion-card">
+                <h4><i class="fa-solid fa-lightbulb"></i> Actionable Suggestions (💡)</h4>
+                <ul>
+                    {% for sg in suggestions %}
+                        <li>{{ sg }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- PER-QUESTION BREAKDOWN SECTION -->
+        <div class="section-title">
+            <h3><i class="fa-solid fa-list-check"></i> Per-Question Detailed Analysis & Model Answers</h3>
+        </div>
+
+        <div class="question-breakdown-list">
+            {% for res in results %}
+                <div class="q-card glass-panel">
+                    <div class="q-card-header">
+                        <div class="q-title">
+                            <span class="q-number">Q{{ loop.index }}.</span>
+                            <strong>{{ res.question }}</strong>
+                        </div>
+                        <span class="badge badge-score score-tier-{% if res.score >= 8 %}high{% elif res.score >= 5 %}med{% else %}low{% endif %}">
+                            Score: {{ res.score }}/10
+                        </span>
+                    </div>
+
+                    <div class="q-body">
+                        <div class="user-ans-box">
+                            <h5><i class="fa-solid fa-user-pen"></i> Candidate Answer:</h5>
+                            <p>"{{ res.answer }}"</p>
+                        </div>
+
+                        <div class="feedback-grid">
+                            <div class="fb-column">
+                                <span class="fb-label text-success"><i class="fa-solid fa-check"></i> Strengths:</span>
+                                <ul>
+                                    {% for s in res.strengths %}
+                                        <li>{{ s }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="fb-column">
+                                <span class="fb-label text-warning"><i class="fa-solid fa-triangle-exclamation"></i> Mistakes:</span>
+                                <ul>
+                                    {% for m in res.mistakes %}
+                                        <li>{{ m }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="model-ans-box">
+                            <h5><i class="fa-solid fa-star-of-life glow-icon"></i> Ideal / Model Answer:</h5>
+                            <p>{{ res.model_answer }}</p>
+                        </div>
+
+                        <div class="suggestion-box">
+                            <h5><i class="fa-solid fa-wand-magic-sparkles"></i> How to Improve:</h5>
+                            <ul>
+                                {% for sg in res.suggestions %}
+                                    <li>{{ sg }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- SCRIPT FOR CHART.JS INGESTION -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const resultsData = {{ results | tojson }};
+            
+            // 1. Category Chart
+            const ctxCat = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctxCat, {
+                type: 'bar',
+                data: {
+                    labels: ['Technical', 'Communication', 'HR & Behavioral'],
+                    datasets: [{
+                        label: 'Score (out of 10)',
+                        data: [{{ record.tech_score }}, {{ record.comm_score }}, {{ record.hr_score }}],
+                        backgroundColor: [
+                            'rgba(99, 102, 241, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)'
+                        ],
+                        borderColor: [
+                            '#6366f1',
+                            '#10b981',
+                            '#f59e0b'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 10 }
+                    }
+                }
+            });
+
+            // 2. Trend Chart
+            const qLabels = resultsData.map((_, idx) => 'Q' + (idx + 1));
+            const qScores = resultsData.map(r => r.score);
+
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: qLabels,
+                    datasets: [{
+                        label: 'Question Score',
+                        data: qScores,
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#8b5cf6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 10 }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

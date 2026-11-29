@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile setup - AI Interview Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="glass-container">
+        <header>
+            <h1>Candidate Profile</h1>
+            <p>Set up your simulation logic, {{ user.username }}.</p>
+            <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        </header>
+
+        <form action="/start" method="POST" enctype="multipart/form-data" class="auth-form">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" required value="{{ user.username }}">
+            </div>
+
+            <div class="form-group">
+                <label for="degree">Degree</label>
+                <input type="text" id="degree" name="degree" placeholder="e.g., B.E CSE, B.Tech IT">
+            </div>
+
+            <div class="form-group">
+                <label for="course">Course</label>
+                <input type="text" id="course" name="course" placeholder="e.g., Computer Science, Information Technology">
+            </div>
+
+            <div class="form-group">
+                <label for="resume">Resume (Optional)</label>
+                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" style="padding: 10px; background: rgba(15, 23, 42, 0.6);">
+            </div>
+
+            <div class="form-group">
+                <label for="domain">Target Domain</label>
+                <input type="text" id="domain" name="domain" required placeholder="e.g., Data Science, Web Development">
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Skills (Comma-separated)</label>
+                <input type="text" id="skills" name="skills" placeholder="e.g. Python, SQL, React">
+            </div>
+
+            <button type="submit" class="btn-primary">Start Real Interview</button>
+        </form>
+    </div>
+</body>
+</html>

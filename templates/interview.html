@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live AI Interview Session - Adaptive AI Interview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="interview-body">
+    <!-- TOP SESSION HEADER -->
+    <header class="interview-header glass-nav">
+        <div class="session-info">
+            <div class="role-badge">
+                <i class="fa-solid fa-user-ninja glow-icon"></i>
+                <span>Role: <strong>{{ profile.target_role }}</strong></span>
+            </div>
+            <div class="profile-meta">
+                <span>Candidate: <strong>{{ profile.full_name }}</strong></span>
+            </div>
+        </div>
+
+        <!-- PROGRESS BAR CONTAINER -->
+        <div class="step-tracker">
+            <span id="stepText">Question 1 of 7</span>
+            <div class="progress-bar-bg">
+                <div id="stepProgress" class="progress-bar-fill" style="width: 14%;"></div>
+            </div>
+        </div>
+
+        <!-- COUNTDOWN TIMER (5 MIN PER QUESTION) -->
+        <div class="timer-box" id="timerBox">
+            <i class="fa-regular fa-clock"></i>
+            <span id="timerText">05:00</span>
+        </div>
+    </header>
+
+    <!-- CHAT INTERVIEW AREA -->
+    <main class="interview-container">
+        <!-- DIFFICULTY & BADGE BAR -->
+        <div class="badge-bar">
+            <span id="difficultyBadge" class="badge badge-difficulty">🎯 Standard Level Question</span>
+            <span id="categoryBadge" class="badge badge-category">Category: Self Introduction</span>
+        </div>
+
+        <!-- CHAT FEED -->
+        <div class="chat-viewport glass-panel" id="chatViewport">
+            <div class="chat-feed" id="chatFeed">
+                <!-- Chat messages injected dynamically via script.js -->
+            </div>
+        </div>
+
+        <!-- ANSWER INPUT PANEL -->
+        <div class="input-panel glass-panel">
+            <div class="followup-alert" id="followUpAlert" style="display: none;">
+                <i class="fa-solid fa-bolt"></i> <span id="followUpText">Follow-up question based on your previous mention.</span>
+            </div>
+
+            <!-- VOICE SPEECH RECORDING CONTROL -->
+            <div class="speech-controls">
+                <button type="button" id="micBtn" class="btn btn-mic" onclick="toggleSpeechRecognition()">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span id="micLabel">Voice Record (Speech-to-Text)</span>
+                </button>
+                <div class="speech-status" id="speechStatus">
+                    <span class="recording-dot"></span> Listening... Speak clearly into your microphone.
+                </div>
+            </div>
+
+            <!-- TEXTAREA FOR ANSWER -->
+            <div class="answer-box-wrapper">
+                <textarea id="answerInput" placeholder="Type your response here or click the microphone to speak your answer..." rows="4"></textarea>
+                <div class="word-counter">Words: <span id="wordCount">0</span></div>
+            </div>
+
+            <!-- SUBMIT BUTTON -->
+            <div class="action-row">
+                <button type="button" id="submitBtn" class="btn btn-primary btn-lg glow-button" onclick="submitAnswer()">
+                    <span>Submit Answer</span> <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- FINISH INTERVIEW OVERLAY MODAL -->
+    <div class="modal-backdrop" id="finishModal" style="display: none;">
+        <div class="modal-card glass-panel text-center">
+            <div class="modal-icon">
+                <i class="fa-solid fa-trophy glow-icon"></i>
+            </div>
+            <h2>Interview Complete!</h2>
+            <p>Evaluating all answers, communication speed, and domain keywords...</p>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

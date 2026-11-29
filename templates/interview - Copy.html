@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview in Progress</title>
+    <!-- Modern Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dark-mode interview-body">
+    <div class="glass-container interview-mode chat-layout">
+        <!-- Top Status Bar -->
+        <div class="chat-header">
+            <div class="chat-header-left">
+                <div class="interviewer-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="interviewer-info">
+                    <h3>AI Interviewer</h3>
+                    <p>Q<span id="current-q-num">1</span> of {{ total_questions }} <span class="difficulty-indicator" id="difficulty-badge"></span></p>
+                </div>
+            </div>
+            <div class="chat-header-right">
+                <div class="timer-badge">
+                    <i class="fas fa-clock"></i> <span id="timer">05:00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-container compact-progress">
+            <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-container" id="chat-box">
+            <!-- Messages go here -->
+        </div>
+
+        <!-- Input Area for Standard Questions -->
+        <div class="chat-input-zone" id="standard-input-zone">
+            <div class="input-wrapper">
+                <button id="voice-btn" class="icon-btn text-mic-btn tooltip-btn" onclick="toggleRecording()" title="Start Dictation">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <textarea id="answer-input" placeholder="Type your answer..."></textarea>
+                <button id="next-btn" class="icon-btn action-btn tooltip-btn" onclick="nextQuestion()" title="Submit Answer">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Exclusive Voice Area for Q1 -->
+        <div class="voice-only-zone" id="voice-only-zone" style="display: none;">
+            <div class="voice-only-alert">
+                <i class="fas fa-shield-alt"></i> Voice Response Required for Introduction
+            </div>
+            
+            <div class="mic-pulse-container">
+                <div class="audio-waves" id="audio-waves" style="display: none;">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <button id="voice-only-btn" class="massive-mic-btn" onclick="toggleRecording()">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <p id="voice-status-text">Click to Start Speaking</p>
+            </div>
+            
+            <div id="intro-transcript" class="transcript-display"></div>
+            
+            <button id="submit-voice-btn" class="btn-primary" onclick="nextQuestion()" style="display: none; margin-top: 15px;">Submit Introduction</button>
+        </div>
+    </div>
+
+    <!-- Pass total config to Javascript -->
+    <script>
+        const totalQuestions = {{ total_questions }};
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

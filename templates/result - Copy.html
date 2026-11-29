@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- html2pdf for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="glass-container results-mode" id="results-content">
+        <header>
+            <h1>Interview Performance</h1>
+            <p>Great job, {{ name }}! Here's your personalized breakdown.</p>
+        </header>
+
+        <!-- Top Overview -->
+        <div class="score-cards">
+            <div class="score-card highlight">
+                <h3>Overall Level</h3>
+                <div class="score-value {{ overall_performance.lower().replace(' ', '-') }}">
+                    {{ overall_performance }}
+                </div>
+            </div>
+            <div class="score-card">
+                <h3>Total Score</h3>
+                <div class="score-value">{{ total_score }} / {{ max_score }}</div>
+            </div>
+            <div class="score-card">
+                <h3>Average Score</h3>
+                <div class="score-value">{{ average_score }} / 10</div>
+            </div>
+        </div>
+
+        <!-- Visual Bar Charts Section -->
+        <div class="metrics-container">
+            <div class="metric-row">
+                <div class="metric-header">
+                    <span>Communication</span>
+                    <span>{{ comm_score }} / 10</span>
+                </div>
+                <div class="metric-track">
+                    <!-- Multiply score by 10 to get percentage mapping from base 10 -->
+                    <div class="metric-fill comm" style="width: {{ comm_score * 10 }}%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-header">
+                    <span>Technical Skill</span>
+                    <span>{{ tech_score }} / 10</span>
+                </div>
+                <div class="metric-track">
+                    <div class="metric-fill tech" style="width: {{ tech_score * 10 }}%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-header">
+                    <span>Self Introduction</span>
+                    <span>{{ intro_score }} / 10</span>
+                </div>
+                <div class="metric-track">
+                    <div class="metric-fill intro" style="width: {{ intro_score * 10 }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Individual Feedback -->
+        <div class="feedback-section">
+            <h2>Detailed Evaluation</h2>
+            {% for res in results %}
+            <div class="feedback-card">
+                <h4>Q: {{ res.question }}</h4>
+                <div class="answer-box">
+                    <strong>Your Response:</strong>
+                    <p>{{ res.answer }}</p>
+                </div>
+                <div class="eval-box">
+                    <span class="badge {{ res.status.lower().replace(' ', '-') }}">{{ res.status }}</span>
+                    <span><strong>Score:</strong> {{ res.score }}/10</span>
+                    <p><strong>Feedback:</strong> {{ res.feedback }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="actions" id="action-buttons">
+            <a href="{{ url_for('home') }}" class="btn-secondary">Take Another Interview</a>
+            <button onclick="downloadPDF()" class="btn-primary"><i class="fas fa-download"></i> Download Report</button>
+            <a href="{{ url_for('logout') }}" class="btn-secondary" style="border-color: var(--danger); color: #fca5a5;">Logout</a>
+        </div>
+    </div>
+
+    <script>
+        function downloadPDF() {
+            const element = document.getElementById('results-content');
+            // Hide buttons before printing
+            const buttons = document.getElementById('action-buttons');
+            buttons.style.display = 'none';
+
+            const opt = {
+                margin:       10,
+                filename:     'Interview_Results_Report.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                buttons.style.display = 'flex';
+            });
+        }
+    </script>
+</body>
+</html>
